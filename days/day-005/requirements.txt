@@ -1,0 +1,6 @@
+fastapi>=0.68.0
+uvicorn>=0.15.0
+pydantic>=1.8.0
+httpie>=2.6.0
+black>=21.0.0
+pytest>=6.2.0
