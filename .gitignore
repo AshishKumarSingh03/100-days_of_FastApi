@@ -68,8 +68,6 @@ dmypy.json
 # Docker
 .dockerignore
 
-
-days/day-001/
 days/day-002/
 days/day-003/
 days/day-004/
