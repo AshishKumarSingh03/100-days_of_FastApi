@@ -68,7 +68,9 @@ dmypy.json
 # Docker
 .dockerignore
 
-days/day-002/
+
+DAILY_RELEASE.sh
+
 days/day-003/
 days/day-004/
 days/day-005/
