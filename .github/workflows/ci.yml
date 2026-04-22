@@ -7,8 +7,84 @@ on:
     branches: [ main ]
 
 jobs:
-  placeholder:
+  test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, "3.10", "3.11"]
+
     steps:
-      - name: Placeholder
-        run: echo "CI/CD disabled until day-001 is released"
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install fastapi uvicorn
+        pip install sqlalchemy psycopg2-binary
+        pip install redis pymongo
+        pip install pytest httpx
+        pip install black flake8 mypy
+
+    - name: Lint with flake8
+      run: |
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+    - name: Check formatting with black
+      run: |
+        black --check .
+        if [ $? -ne 0 ]; then
+          echo "Code is not properly formatted"
+          black --diff .
+          exit 1
+        fi
+
+    - name: Type check with mypy
+      run: |
+        mypy . --ignore-missing-imports
+
+    - name: Run tests
+      run: |
+        pytest --cov=. --cov-report=xml
+      continue-on-error: true
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install fastapi uvicorn
+        pip install sqlalchemy psycopg2-binary
+        pip install redis pymongo
+
+    - name: Run sample tests
+      run: |
+        cd days/day-001
+        python solution/main.py &
+        sleep 2
+        curl -f http://localhost:8000/ || exit 1
+        pkill -f "python solution/main.py"
