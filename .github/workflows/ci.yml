@@ -48,17 +48,18 @@ jobs:
       run: |
         mypy . --ignore-missing-imports
 
-    - name: Run tests
-      run: |
-        pytest --cov=. --cov-report=xml
-      continue-on-error: true
+    # Temporarily disabled - no test files yet
+    # - name: Run tests
+    #   run: |
+    #     pytest --cov=. --cov-report=xml
+    #   continue-on-error: true
 
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./coverage.xml
-        flags: unittests
-        name: codecov-umbrella
+    # - name: Upload coverage to Codecov
+    #   uses: codecov/codecov-action@v3
+    #   with:
+    #     file: ./coverage.xml
+    #     flags: unittests
+    #     name: codecov-umbrella
 
   build:
     needs: test
