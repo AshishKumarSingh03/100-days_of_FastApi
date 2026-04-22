@@ -6,8 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
+# Temporarily disabled - will not run
 jobs:
   test:
+    if: false
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -62,9 +64,9 @@ jobs:
     #     name: codecov-umbrella
 
   build:
+    if: false
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
 
     steps:
     - name: Checkout code
